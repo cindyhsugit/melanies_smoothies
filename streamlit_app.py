@@ -1,4 +1,5 @@
 # Import python packages
+import requests
 import streamlit as st
 from snowflake.snowpark.functions import col
 # Write directly to the app
@@ -14,6 +15,11 @@ if ingredients_list:
     ingredients_string = ""
     for fruit_chosen in ingredients_list:
         ingredients_string += fruit_chosen + " "
+        smoothiefroot_response = requests.get(
+            "https://my.smoothiefroot.com/api/fruit/watermelon", timeout=15
+        )
+        smoothiefroot_response.raise_for_status()
+        sf_df = st.dataframe(data=smoothiefroot_response.json(), width="stretch")
     # st.write(ingredients_string)
     my_insert_stmt = """
         INSERT INTO SMOOTHIES.PUBLIC.ORDERS (INGREDIENTS, NAME_ON_ORDER)
@@ -23,13 +29,3 @@ if ingredients_list:
     if time_to_insert:
         session.sql(my_insert_stmt, params=[ingredients_string, name_on_order]).collect()
         st.success('Your Smoothie is ordered!', icon="✅")
-
-
-# Show nutrition information from SmoothieFroot.
-import requests
-
-smoothiefroot_response = requests.get(
-    "https://my.smoothiefroot.com/api/fruit/watermelon", timeout=15
-)
-smoothiefroot_response.raise_for_status()
-sf_df = st.dataframe(data=smoothiefroot_response.json(), width="stretch")
