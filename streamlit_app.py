@@ -23,3 +23,13 @@ if ingredients_list:
     if time_to_insert:
         session.sql(my_insert_stmt, params=[ingredients_string, name_on_order]).collect()
         st.success('Your Smoothie is ordered!', icon="✅")
+
+
+# Show nutrition information from SmoothieFroot.
+import requests
+
+smoothiefroot_response = requests.get(
+    "https://my.smoothiefroot.com/api/fruit/watermelon", timeout=15
+)
+smoothiefroot_response.raise_for_status()
+sf_df = st.dataframe(data=smoothiefroot_response.json(), width="stretch")
