@@ -1,3 +1,4 @@
 snowflake-snowpark-python<1.60
 streamlit
 requests
+pandas
