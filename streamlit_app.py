@@ -21,11 +21,10 @@ if ingredients_list:
     for fruit_chosen in ingredients_list:
         ingredients_string += fruit_chosen + " "
         search_on = pd_df.loc[pd_df["FRUIT_NAME"] == fruit_chosen, "SEARCH_ON"].iloc[0]
-        st.write(f"The search value for {fruit_chosen} is {search_on}.")
         st.subheader(f"{fruit_chosen} Nutrition Information")
         try:
             smoothiefroot_response = requests.get(
-                f"https://my.smoothiefroot.com/api/fruit/{fruit_chosen}", timeout=15
+                f"https://my.smoothiefroot.com/api/fruit/{search_on}", timeout=15
             )
             if smoothiefroot_response.status_code == 404:
                 st.info("Nutrition information is unavailable for this fruit.")
