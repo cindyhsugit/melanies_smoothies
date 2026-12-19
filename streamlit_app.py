@@ -15,11 +15,23 @@ if ingredients_list:
     ingredients_string = ""
     for fruit_chosen in ingredients_list:
         ingredients_string += fruit_chosen + " "
-        smoothiefroot_response = requests.get(
-            "https://my.smoothiefroot.com/api/fruit/watermelon", timeout=15
-        )
-        smoothiefroot_response.raise_for_status()
-        sf_df = st.dataframe(data=smoothiefroot_response.json(), width="stretch")
+        st.subheader(f"{fruit_chosen} Nutrition Information")
+        try:
+            smoothiefroot_response = requests.get(
+                f"https://my.smoothiefroot.com/api/fruit/{fruit_chosen}", timeout=15
+            )
+            if smoothiefroot_response.status_code == 404:
+                st.info("Nutrition information is unavailable for this fruit.")
+                continue
+            smoothiefroot_response.raise_for_status()
+            nutrition_data = smoothiefroot_response.json()
+        except requests.RequestException:
+            st.warning("Nutrition information could not be loaded for this fruit.")
+            continue
+        if "error" in nutrition_data:
+            st.info("Nutrition information is unavailable for this fruit.")
+        else:
+            sf_df = st.dataframe(data=nutrition_data, width="stretch")
     # st.write(ingredients_string)
     my_insert_stmt = """
         INSERT INTO SMOOTHIES.PUBLIC.ORDERS (INGREDIENTS, NAME_ON_ORDER)
